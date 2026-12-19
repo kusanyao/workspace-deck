@@ -76,11 +76,17 @@ function showWorktreeContextMenu(
   const deleteItem = worktreeMenuEl.querySelector<HTMLElement>(
     '[data-wt-action="remove-worktree"]',
   )!;
-  const sep = worktreeMenuEl.querySelector<HTMLElement>(".menu-sep")!;
+  const editorSep = worktreeMenuEl.querySelector<HTMLElement>('[data-wt-sep="editor"]')!;
+  const deleteSep = worktreeMenuEl.querySelector<HTMLElement>('[data-wt-sep="delete"]')!;
   ungroupItem.textContent = stale ? "↩ 从工作空间移除" : "↩ 移出工作空间";
+  // 失效成员的目录已不存在：不提供编辑器打开与删除
+  for (const sel of ['[data-wt-action="open-vscode"]', '[data-wt-action="open-idea"]']) {
+    worktreeMenuEl.querySelector<HTMLElement>(sel)!.classList.toggle("hidden", stale);
+  }
+  editorSep.classList.toggle("hidden", stale);
   const canDelete = !stale && !!projectPath;
   deleteItem.classList.toggle("hidden", !canDelete);
-  sep.classList.toggle("hidden", !canDelete);
+  deleteSep.classList.toggle("hidden", !canDelete);
   worktreeMenuEl.classList.remove("hidden");
   positionMenuAt(worktreeMenuEl, x, y);
 }
@@ -153,7 +159,11 @@ export function initMenus() {
     const st = wtMenuState;
     hideWorktreeMenu();
     if (!st) return;
-    if (action === "ungroup-worktree") {
+    if (action === "open-vscode") {
+      api.openInEditor("vscode", st.path).catch((e) => toast(String(e)));
+    } else if (action === "open-idea") {
+      api.openInEditor("idea", st.path).catch((e) => toast(String(e)));
+    } else if (action === "ungroup-worktree") {
       ungroupWorktree(st.wsId, st.path);
     } else if (action === "remove-worktree" && st.projectPath) {
       void removeWorktree(st.projectPath, st.path);

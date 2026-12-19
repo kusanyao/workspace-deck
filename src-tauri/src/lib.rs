@@ -1,4 +1,5 @@
 mod git;
+mod editors;
 mod pty;
 mod shells;
 
@@ -57,6 +58,7 @@ pub fn run() {
             git::scan_workspace_dir,
             git::ensure_dir,
             git::reveal_in_explorer,
+            editors::open_in_editor,
             shells::detect_shells,
             pty::pty_spawn,
             pty::pty_write,

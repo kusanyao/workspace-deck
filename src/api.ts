@@ -19,6 +19,9 @@ export const api = {
 
   revealInExplorer: (path: string) => invoke<void>("reveal_in_explorer", { path }),
 
+  openInEditor: (editor: "vscode" | "idea", path: string) =>
+    invoke<void>("open_in_editor", { editor, path }),
+
   detectShells: () => invoke<ShellOption[]>("detect_shells"),
 
   loadState: () => invoke<string | null>("load_state"),

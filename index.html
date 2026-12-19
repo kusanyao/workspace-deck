@@ -45,8 +45,11 @@
       <div class="menu-item danger" data-menu-action="remove-workspace">✕ 删除工作空间…</div>
     </div>
     <div id="worktree-menu" class="context-menu hidden">
+      <div class="menu-item" data-wt-action="open-vscode">在 VS Code 中打开</div>
+      <div class="menu-item" data-wt-action="open-idea">在 IntelliJ IDEA 中打开</div>
+      <div class="menu-sep" data-wt-sep="editor"></div>
       <div class="menu-item" data-wt-action="ungroup-worktree">↩ 移出工作空间</div>
-      <div class="menu-sep"></div>
+      <div class="menu-sep" data-wt-sep="delete"></div>
       <div class="menu-item danger" data-wt-action="remove-worktree">✕ 删除 worktree…</div>
     </div>
     <div id="header-menu" class="context-menu hidden">

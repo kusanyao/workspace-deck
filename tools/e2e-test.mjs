@@ -318,11 +318,13 @@ const main = async () => {
   );
   info("worktree 右键菜单: " + JSON.stringify(wtMenuInfo));
   check(
-    "右键 worktree 弹出菜单（移出工作空间 / 删除 worktree）",
+    "右键 worktree 弹出菜单（VS Code / IDEA 打开 / 移出工作空间 / 删除 worktree）",
     wtMenuInfo.visible &&
-      wtMenuInfo.items.length === 2 &&
-      wtMenuInfo.items[0].includes("移出工作空间") &&
-      wtMenuInfo.items[1].includes("删除 worktree"),
+      wtMenuInfo.items.length === 4 &&
+      wtMenuInfo.items[0].includes("VS Code") &&
+      wtMenuInfo.items[1].includes("IntelliJ IDEA") &&
+      wtMenuInfo.items[2].includes("移出工作空间") &&
+      wtMenuInfo.items[3].includes("删除 worktree"),
     JSON.stringify(wtMenuInfo),
   );
   await cdp.eval(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })), true`);

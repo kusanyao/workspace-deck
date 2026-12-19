@@ -1,6 +1,6 @@
 [package]
 name = "workspace-deck"
-version = "0.1.0"
+version = "0.1.1"
 description = "Workspace-based git worktree manager with built-in terminal"
 authors = ["zhongshaoqing"]
 license = "MIT"

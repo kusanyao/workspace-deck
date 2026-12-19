@@ -8,7 +8,7 @@ Unicode true
 !include "LogicLib.nsh"
 
 !define PRODUCT_NAME "Workspace Deck"
-!define PRODUCT_VERSION "0.1.0"
+!define PRODUCT_VERSION "0.1.1"
 !define PRODUCT_PUBLISHER "zhongshaoqing"
 !define PRODUCT_EXE "Workspace Deck.exe"
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\WorkspaceDeck"
@@ -22,8 +22,8 @@ ShowInstDetails show
 SetCompressor /SOLID lzma
 
 Icon "..\icons\icon.ico"
-VIProductVersion "0.1.0.0"
-VIFileVersion "0.1.0.0"
+VIProductVersion "0.1.1.0"
+VIFileVersion "0.1.1.0"
 VIAddVersionKey "ProductName" "${PRODUCT_NAME}"
 VIAddVersionKey "FileDescription" "${PRODUCT_NAME} 安装程序"
 VIAddVersionKey "FileVersion" "${PRODUCT_VERSION}"
