@@ -2,7 +2,17 @@
 
 一个面向 Claude Code 多需求并行开发的 **Git worktree 管理器 + 内置终端**（Tauri 2 + Rust + xterm.js）。
 
-**工作空间按需求组织**：一个工作空间 = 一个需求，对应磁盘上的一个真实目录（`<工作空间上级目录>\<随机编号>`，编号可手动修改）。在空间上点 ＋ 即可选择 Git 仓库、从远程主分支拉取创建 worktree（可加入多个项目）；选中工作空间，右侧即打开它的终端（工作目录 = 工作空间目录，一次 Claude Code 会话即可跨项目工作）。
+**工作空间按需求组织**：一个工作空间 = 一个需求，对应磁盘上的一个真实目录（`<工作空间上级目录>\<随机编号>`，编号可手动修改）。在工作空间上右键 →「添加 worktree…」选择 Git 仓库、从远程主分支拉取创建 worktree（可加入多个项目）；选中工作空间，右侧即打开它的终端（工作目录 = 工作空间目录，一次 Claude Code 会话即可跨项目工作）。
+
+## 截图
+
+![主界面：左侧工作空间列表，右侧工作空间终端](docs/screenshots/main.png)
+
+| 添加 worktree | 工作空间右键菜单 |
+| --- | --- |
+| ![添加 worktree](docs/screenshots/add-worktree.png) | ![右键菜单](docs/screenshots/context-menu.png) |
+
+![设置页](docs/screenshots/settings.png)
 
 ## 功能
 
