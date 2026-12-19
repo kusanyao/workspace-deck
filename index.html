@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Workspace Deck</title>
+  </head>
+  <body>
+    <div id="app">
+      <aside id="sidebar">
+        <header class="side-header">
+          <span class="app-title">Workspace Deck</span>
+          <div class="header-actions">
+            <button id="btn-settings" class="icon-btn big" title="设置">⚙</button>
+            <button id="btn-new-workspace" class="btn primary" title="新建工作空间 / 打开已有工作空间">＋ 工作空间 ▾</button>
+          </div>
+        </header>
+        <div id="sidebar-list" class="sidebar-list"></div>
+      </aside>
+      <div id="resizer"></div>
+      <main id="main">
+        <header id="main-header" class="main-header hidden">
+          <div class="wt-info">
+            <span id="wt-name" class="wt-name"></span>
+            <span id="wt-branch" class="pill"></span>
+            <span id="wt-path" class="wt-path"></span>
+          </div>
+        </header>
+        <div id="tabs-bar" class="tabs-bar hidden"></div>
+        <div id="terminals-root" class="terminals-root"></div>
+        <div id="empty-state" class="empty-state">
+          <div class="empty-logo">⎇</div>
+          <div class="empty-title">Workspace Deck</div>
+          <div class="empty-desc">新建一个「工作空间」代表一个需求（自动生成随机编号目录）。<br />在工作空间上点击 ＋ 选择 Git 仓库，即可从远程主分支拉取 worktree；选中工作空间，右侧打开它的终端。</div>
+        </div>
+      </main>
+    </div>
+    <div id="modal-root"></div>
+    <div id="context-menu" class="context-menu hidden">
+      <div class="menu-item" data-menu-action="open-dir">打开目录</div>
+      <div class="menu-sep"></div>
+      <div class="menu-item" data-menu-action="add-worktree">＋ 添加 worktree…</div>
+      <div class="menu-item" data-menu-action="edit-workspace">✎ 重命名…</div>
+      <div class="menu-sep"></div>
+      <div class="menu-item danger" data-menu-action="remove-workspace">✕ 删除工作空间…</div>
+    </div>
+    <div id="worktree-menu" class="context-menu hidden">
+      <div class="menu-item" data-wt-action="ungroup-worktree">↩ 移出工作空间</div>
+      <div class="menu-sep"></div>
+      <div class="menu-item danger" data-wt-action="remove-worktree">✕ 删除 worktree…</div>
+    </div>
+    <div id="header-menu" class="context-menu hidden">
+      <div class="menu-item" data-header-action="new-workspace">＋ 新建工作空间…</div>
+      <div class="menu-item" data-header-action="open-workspace">打开已有工作空间…</div>
+    </div>
+    <div id="toast-root"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
