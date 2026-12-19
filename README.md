@@ -1,53 +1,129 @@
+<div align="center">
+
 # Workspace Deck
 
-一个面向 Claude Code 多需求并行开发的 **Git worktree 管理器 + 内置终端**（Tauri 2 + Rust + xterm.js）。
+**按需求组织「工作空间」的多项目 Git worktree 管理器 + 内置终端**
 
-**工作空间按需求组织**：一个工作空间 = 一个需求，对应磁盘上的一个真实目录（`<工作空间上级目录>\<随机编号>`，编号可手动修改）。在工作空间上右键 →「添加 worktree…」选择 Git 仓库、从远程主分支拉取创建 worktree（可加入多个项目）；选中工作空间，右侧即打开它的终端（工作目录 = 工作空间目录，一次 Claude Code 会话即可跨项目工作）。
+面向 Claude Code 多需求并行开发的 Windows 桌面应用 · Tauri 2 + Rust + TypeScript
+
+[![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Tauri](https://img.shields.io/badge/Tauri-2.x-24C8D8?logo=tauri&logoColor=white)](https://tauri.app)
+[![Rust](https://img.shields.io/badge/Rust-stable-orange?logo=rust&logoColor=white)](https://www.rust-lang.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D4?logo=windows&logoColor=white)](#系统要求)
+[![Latest Release](https://img.shields.io/github/v/release/kusanyao/workspace-deck?color=brightgreen)](https://github.com/kusanyao/workspace-deck/releases/latest)
+
+<img src="docs/screenshots/main.png" alt="Workspace Deck 主界面" width="860" />
+
+</div>
+
+## 关于
+
+用 Claude Code 同时推进多个需求时，最麻烦的往往是在同一份工作区里来回切分支——切错分支、改错代码、终端会话被 Ctrl+C 打断。
+
+**Workspace Deck** 把「一个需求」抽象成一个**工作空间**：
+
+- 每个工作空间对应磁盘上的一个真实目录（`<上级目录>\<编号>`），其中可以同时放入**多个项目**的 worktree；
+- 选中工作空间，右侧立即打开以该目录为工作目录的终端——一次 Claude Code 会话即可跨项目工作；
+- 每个工作空间的终端相互独立、切换不中断；新需求开新工作空间，不再手动 `git checkout`。
+
+### 核心概念
+
+| 概念 | 说明 |
+| --- | --- |
+| 工作空间 | 一个需求 = 一个目录 + 一组关联的 worktree；点击即打开它的终端 |
+| 项目（仓库） | 添加 worktree 时选择并记住的 Git 仓库，无需单独维护项目列表 |
+| Worktree | 基于远程默认分支拉取的独立工作副本，默认建在 `<工作空间目录>\<仓库名>` |
+| 终端 | 每个工作空间独立的多标签终端（真实 PTY），切换工作空间时保持运行 |
 
 ## 截图
 
-![主界面：左侧工作空间列表，右侧工作空间终端](docs/screenshots/main.png)
+<table>
+  <tr>
+    <td align="center"><b>添加 worktree</b><br/><img src="docs/screenshots/add-worktree.png" width="420" alt="添加 worktree" /></td>
+    <td align="center"><b>工作空间右键菜单</b><br/><img src="docs/screenshots/context-menu.png" width="420" alt="工作空间右键菜单" /></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2"><b>设置</b><br/><img src="docs/screenshots/settings.png" width="560" alt="设置页" /></td>
+  </tr>
+</table>
 
-| 添加 worktree | 工作空间右键菜单 |
+## 功能特性
+
+### 工作空间与 worktree
+
+- **新建工作空间**：填写中文需求名，自动生成随机 6 位目录编号（可手动修改或点「随机」），创建时在上级目录下建立子目录并打开终端
+- **打开已有工作空间**：选择磁盘上已有的工作空间目录，自动扫描其下的 git worktree 子目录并恢复为成员；已在列表中的目录直接选中，不重复添加
+- **添加 worktree**：选择 Git 仓库 → 自动 `git fetch origin` → 基于远程默认分支（`origin/HEAD`，回退 `origin/main`、`origin/master`）新建分支并创建 worktree；使用 `--no-track`，新分支上游不会误指向基准分支
+- **分支名规则**：新增 worktree 时按设置中的规则生成默认分支名（默认 `feature-{code}`），可手动修改，切换仓库自动重新生成
+- **worktree 管理**：移出工作空间（不删目录）、删除 worktree（只删工作目录不删分支；有未提交改动时二次确认强制删除）；外部删除的 worktree 会显示为「失效」并允许移出
+- **删除工作空间**：关闭其终端，不删除磁盘目录与 worktree
+
+### 内置终端
+
+- 基于 xterm.js + ConPTY 的真实终端，Claude Code 等全屏 TUI 正常渲染
+- 每个工作空间独立的多标签终端，**切换工作空间时会话保持运行**
+- 标签页可关闭、重启；终端进程退出后给出提示
+- 终端 Shell 可选：自动（Windows PowerShell / PowerShell 7）、pwsh、Git Bash、cmd
+- 常用剪贴板快捷键：`Ctrl+C`（有选区时）复制、`Ctrl+V` 粘贴、`Ctrl+Shift+C/V`
+
+### 界面与体验
+
+- **右键菜单**：
+  - 工作空间 → 打开目录 / 添加 worktree… / 重命名… / 删除工作空间…
+  - worktree 成员 → 移出工作空间 / 删除 worktree…（失效成员仅「从工作空间移除」）
+- **设置页**：工作空间上级目录、分支名规则、终端 Shell
+- 侧边栏宽度可拖拽；窗口重新获得焦点自动刷新 worktree 列表；配置自动持久化
+- 中文 NSIS 安装向导：按当前用户安装（无需管理员权限）、桌面/开始菜单快捷方式、控制面板可卸载
+
+## 下载安装
+
+从 [Releases](https://github.com/kusanyao/workspace-deck/releases/latest) 下载最新版安装包：
+
+```text
+WorkspaceDeck_<版本>_x64-setup.exe
+```
+
+- 双击运行，按中文向导安装到当前用户目录（默认 `%LOCALAPPDATA%\Programs\WorkspaceDeck`），无需管理员权限
+- 安装包**未进行代码签名**，如 Windows SmartScreen 弹出提示，请点击「更多信息 → 仍要运行」
+- 安装时会检测 WebView2 Runtime，缺失时给出下载提示
+
+### 系统要求
+
+| 项目 | 要求 |
 | --- | --- |
-| ![添加 worktree](docs/screenshots/add-worktree.png) | ![右键菜单](docs/screenshots/context-menu.png) |
+| 系统 | Windows 10 / 11 x64 |
+| Git | 必需（核心功能基于 git worktree，需将 `git` 加入 PATH） |
+| WebView2 Runtime | Win10/11 一般已自带，没有时安装向导会提示 |
+| Claude Code（可选） | 在终端里直接输入 `claude` 使用，需自行安装并登录 |
 
-![设置页](docs/screenshots/settings.png)
+## 快速上手
 
-## 功能
+1. **配置设置**（右上角 ⚙）：设置「工作空间上级目录」（如 `D:\workspaces`）与「分支名规则」（默认 `feature-{code}`）
+2. **新建工作空间**：右上角「＋ 工作空间 ▾」→「新建工作空间…」，填写需求名，确认或修改随机目录编号
+3. **添加 worktree**：右键工作空间 →「添加 worktree…」→ 选择 Git 仓库、确认分支名与目录 →「拉取并创建 worktree」
+4. **打开终端**：点击工作空间行，右侧即打开以工作空间目录为 cwd 的终端，输入 `claude` 开始工作
+5. **更多终端**：点击标签栏 `＋` 新建标签；右键 worktree 成员可移出或删除
 
-- **设置页面（右上角 ⚙）**
-  - 配置「工作空间上级目录」：新建工作空间时默认在该目录下新建以随机编号命名的子目录
-  - 配置「分支名规则」：新增 worktree 时用它生成默认分支名（默认 `feature-{code}`）；占位符 `{code}`=工作空间目录编号、`{repo}`=仓库名、`{name}`=工作空间名称，支持 `/` 分层，留空则手动填写；自动清理为合法 git 分支名
-- **工作空间（按需求创建）**
-  - 新建工作空间：名称可中文；自动生成随机 6 位目录编号，目录 = `<上级目录>\<编号>`，编号可手动修改或点「随机」重新生成；创建时自动在磁盘建立目录并选中打开终端
-  - 点击工作空间行 → 右侧打开该工作空间的终端（cwd = 工作空间目录）；左侧 ▾ 折叠/展开 worktree 列表
-  - **右上角「＋ 工作空间 ▾」菜单**：把「新建工作空间…」与「打开已有工作空间…」合在一个下拉菜单里（空状态时两个按钮并排显示）
-  - **右键工作空间弹出菜单**：打开目录（资源管理器）/ 添加 worktree… / 重命名…（已有工作空间的目录/编号只读、不可修改）/ 删除工作空间…（关闭其终端，不删除目录和 worktree）；工作空间行不再放内联操作按钮
-  - 侧边栏只显示工作空间列表（不再有项目区 / 未分组区块）
-  - **打开已有工作空间**：右上角「＋ 工作空间 ▾」→「打开已有工作空间…」→ 选择/填写磁盘上已有的工作空间目录（点「浏览…」默认定位到设置里的「工作空间上级目录」）→ 自动扫描其下各 git worktree 子目录（恢复为成员并把对应主仓库加回内部仓库列表；非 git 子目录忽略）→ 名称默认取目录名、可改为中文 → 打开后自动选中并进入终端；目录已在列表中时直接选中不重复添加；没有 worktree 的目录也可作为空工作空间打开
-  - 一个工作空间可包含**多个项目**的 worktree，成员行显示「项目名 + 分支」
-- **添加 worktree（工作空间右键菜单 →「添加 worktree…」）**
-  - 弹窗中选择 Git 仓库目录（下拉列出用过的仓库，或点「浏览…」选择新的 Git 仓库目录并自动记住）
-  - 新分支名默认按「设置 → 分支名规则」生成（可手动修改，切换仓库会按规则重新生成）；执行 **`git fetch origin` 拉取远程最新**，再**基于远程主分支**（优先远程默认分支 `origin/HEAD`，其次 `origin/main`、`origin/master`）新建分支并在 worktree 目录创建 worktree；用 `--no-track` 创建，新分支上游不指向基准远程分支（首次 `git push -u origin <分支>` 时再建立同名上游）
-  - worktree 目录默认 `<工作空间目录>\<仓库名>`（同一工作空间重复添加同一仓库时追加 `-<分支名>`），可手动修改
-- **worktree 管理**
-  - **右键 worktree 成员行弹出菜单**：移出工作空间（仅从工作空间移除，不删目录）/ 删除 worktree…（只删工作目录不删分支；有未提交改动时二次确认强制删除）；成员行不再放内联操作按钮，失效成员行右键仅提供「从工作空间移除」
-  - 外部删除的 worktree 刷新后显示「失效」行，可一键移出
-- **右侧终端**
-  - 终端会话按工作空间管理：**每个工作空间有独立、持久的多标签终端**，切换工作空间时保持运行，Claude Code 会话不中断
-  - 每个工作空间支持多个终端标签页（中键或 ✕ 关闭；进程退出后可点 ↻ 重启）
-  - 终端内 `Ctrl+C`（有选区时）复制、`Ctrl+V` 粘贴、`Ctrl+Shift+C/V` 同样可用
-- **其他**
-  - 终端 Shell 在「设置」（右上角 ⚙）中选择：自动 / PowerShell 7 (pwsh) / Windows PowerShell / Git Bash / cmd（对新建终端生效）
-  - 侧边栏宽度可拖拽调整；工作空间（含目录）、上级目录、记住的仓库、选中工作空间、Shell 偏好自动持久化
-  - 窗口重新获得焦点时自动刷新 worktree 列表
+### 分支名规则
 
-## 开发
+| 占位符 | 含义 |
+| --- | --- |
+| `{code}` | 工作空间目录编号（如 `483921`、`ws-a`） |
+| `{repo}` | 仓库名（如 `web-app`） |
+| `{name}` | 工作空间名称 |
 
-要求：Node 20+、Rust（MSVC 工具链）、WebView2 Runtime（Win10/11 一般已自带）。
+- 默认规则：`feature-{code}`；支持用 `/` 分层，如 `feature/{repo}-{code}`
+- 生成结果会自动清理为合法的 git 分支名；留空则每次手动填写
+- 手动改过分支名后，切换仓库不会覆盖；未手动修改则按新仓库重新生成
+
+## 从源码运行
+
+**前置条件**：Node.js 20+、Rust（MSVC 工具链）、Git、WebView2 Runtime。
 
 ```bash
+git clone https://github.com/kusanyao/workspace-deck.git
+cd workspace-deck
 npm install
 npm run tauri dev
 ```
@@ -55,75 +131,93 @@ npm run tauri dev
 ## 构建发布版
 
 ```bash
+# 方式一：Tauri 官方打包（需联网下载 WiX / NSIS）
 npm run tauri build
-```
 
-产物位于 `src-tauri/target/release/`：可执行文件 `workspace-deck.exe`（单文件即可运行，约 10 MB），以及 `bundle/` 下的 msi / nsis 安装包。
-
-> 打包安装包时 Tauri 会从 GitHub 下载 WiX / NSIS 工具链，若网络不通会报 `timeout: global`；
-> 此时可运行 `npm run tauri build -- --no-bundle`，直接使用 `target/release/workspace-deck.exe`。
-
-### 离线打包安装程序（推荐）
-
-本机缓存了 NSIS 工具链（`%LOCALAPPDATA%\tauri\NSIS\Bin\makensis.exe`）时，可完全离线编译中文安装包：
-
-```bash
-npm run tauri build -- --no-bundle   # 先产出 target/release/workspace-deck.exe
+# 方式二：离线打包（使用本机缓存的 NSIS，无需联网）
+npm run tauri build -- --no-bundle   # 产出 src-tauri/target/release/workspace-deck.exe
 npm run installer                     # 用 tools/build-installer.mjs 编译 NSIS 安装包
 ```
 
-- 脚本：`src-tauri/installer/installer.nsi`
-- 产物：`src-tauri/target/release/bundle/nsis/WorkspaceDeck_0.1.0_x64-setup.exe`（约 2.1 MB，同时复制到 `release/`）
-- 特性：中文安装向导、按当前用户安装（无需管理员权限，默认装到 `%LOCALAPPDATA%\Programs\WorkspaceDeck`）、桌面与开始菜单快捷方式、控制面板可卸载、缺少 WebView2 Runtime 时安装后弹窗提示
+| 产物 | 路径 |
+| --- | --- |
+| 可执行文件 | `src-tauri/target/release/workspace-deck.exe`（约 10 MB，单文件可运行） |
+| 安装包 | `src-tauri/target/release/bundle/nsis/WorkspaceDeck_<版本>_x64-setup.exe`（同时复制到 `release/`） |
 
-## 端到端测试
+## 项目结构
 
-`tools/` 下提供通过 WebView2 远程调试（CDP）驱动的自动化测试，不占用真实鼠标键盘：
+```text
+src/                        前端（TypeScript，分层单向依赖）
+  main.ts                   入口：DOM 事件绑定与启动初始化
+  state.ts                  全局 store、state.json 读写、查找辅助
+  views.ts                  纯渲染：侧边栏 / 标题栏 / 终端标签栏
+  ops.ts                    业务操作层（唯一修改 store 并负责渲染 + 持久化的入口）
+  modal.ts / modals/        通用弹窗框架与各弹窗（工作空间 / 添加 worktree / 打开已有 / 设置）
+  menus.ts                  右键菜单与右上角下拉菜单
+  terminal.ts               TerminalManager（xterm.js 视图、剪贴板、PTY IPC、多标签）
+  api.ts / types.ts / utils.ts
+src-tauri/src/              后端（Rust）
+  git.rs                    git 命令封装（worktree 列表/创建/删除、远程分支、目录扫描）
+  pty.rs                    portable-pty（ConPTY）会话管理，输出合并后推送前端
+  shells.rs                 Shell 探测与解析
+  lib.rs                    命令注册与 state.json 读写
+src-tauri/installer/        中文 NSIS 安装脚本
+tools/                      端到端测试（CDP 驱动）、打包与辅助脚本
+docs/screenshots/           README 截图
+```
+
+## 测试
+
+项目自带基于 WebView2 远程调试（CDP）的端到端测试，不占用真实鼠标键盘：
 
 ```bash
-# 1. 准备测试环境：两个仓库（demo-repo / demo-repo2，各含 main、dev）及其裸远程 origin
-#    （远程 main 上有一个本地仓库尚未 fetch 的提交，用于验证确实先 fetch）+ 初始状态
+# 1. 准备测试仓库（两个仓库 + 裸远程 origin）与初始状态
 node tools/setup-test-repo.mjs
 
 # 2. 带调试端口启动应用
 WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9222 npm run tauri dev
 
-# 3. 依次运行三组测试
-node tools/e2e-test.mjs     # 设置页、建工作空间(中文名+随机编号目录)、工作空间 ＋ 选仓库从远程主分支拉取 worktree、
-                            # 右键菜单（添加 worktree / 重命名 / 删除）、切换仓库、终端 cwd 与会话保活、编辑仅改名、
-                            # 真实 UI 删除、持久化（53 项）
-node tools/e2e-remove.mjs   # 真实 UI 删除流程：自动点击原生确认框（普通移除 + 脏 worktree 强制移除）（14 项）
-node tools/e2e-misc.mjs     # 设置页切换 Shell 与自定义分支名规则、分支冲突报错、外部删除后的失效成员移出（右键菜单）（22 项）
-node tools/e2e-open-workspace.mjs # 打开已有工作空间：扫描恢复成员、改名打开、重复打开去重、空目录、无效目录（17 项）
+# 3. 依次运行四套测试
+node tools/e2e-test.mjs            # 主流程：设置/工作空间/添加 worktree/终端/删除/持久化（53 项）
+node tools/e2e-remove.mjs          # 真实 UI 删除流程，自动点击原生确认框（14 项）
+node tools/e2e-misc.mjs            # 设置页切换 Shell/分支名规则、分支冲突、失效成员（22 项）
+node tools/e2e-open-workspace.mjs  # 打开已有工作空间：扫描恢复、去重、空目录（17 项）
 ```
 
-另可用 `node tools/cdp-eval.mjs "<js 表达式>"` 在运行中的应用页面里执行任意 JS 做调试。4 个脚本共用的 CDP 连接、断言输出、输入模拟与原生确认框自动点击封装在 `tools/e2e-lib.mjs`。
+公共的 CDP 连接、断言输出、输入模拟与原生确认框点击封装在 `tools/e2e-lib.mjs`。
 
-## 技术结构
+## 常见问题
 
-**后端（Rust）**
+**Q：安装或首次运行被 SmartScreen 拦截？**
+安装包未做代码签名，点击「更多信息 → 仍要运行」即可。
 
-| 部分 | 说明 |
-| --- | --- |
-| `src-tauri/src/git.rs` | git 命令封装：解析仓库、`worktree list --porcelain`、创建/移除 worktree（含目录占用探测与空容器清理）、`create_worktree_from_remote`（fetch + 远程主分支建 worktree）、`scan_workspace_dir`（扫描已有工作空间目录识别 worktree）、`ensure_dir` 创建工作空间目录 |
-| `src-tauri/src/pty.rs` | portable-pty（ConPTY）会话管理，输出经 base64 事件合并后推给前端，Windows 下用 `taskkill /T` 清理进程树 |
-| `src-tauri/src/shells.rs` | Shell 探测与解析（pwsh / powershell / Git Bash / cmd） |
-| `src-tauri/src/lib.rs` | 命令注册、`state.json` 读写（含旧配置目录兼容回退） |
-| `src-tauri/installer/installer.nsi` | 中文 NSIS 安装包脚本 |
+**Q：添加 worktree 提示拉取失败 / 找不到远程主分支？**
+需要仓库已配置名为 `origin` 的远程且网络可达；程序会依次尝试远程默认分支、`origin/main`、`origin/master`。
 
-**前端（TypeScript，按职责分层，依赖方向单向）**
+**Q：为什么新分支基于远程默认分支，但 `git status` 不显示它跟踪任何远程分支？**
+创建时使用了 `--no-track`，避免上游误指向基准分支（否则 `git pull` 会拉到主分支）。首次推送执行 `git push -u origin <分支名>` 建立同名上游即可。
 
-| 部分 | 说明 |
-| --- | --- |
-| `src/main.ts` | 入口：DOM 事件绑定与启动初始化（~160 行） |
-| `src/state.ts` | 全局 `store`、`state.json` 读写（带 `version`）、find/resolve 辅助 |
-| `src/views.ts` | 纯渲染：侧边栏（工作空间列表）、主区标题栏、终端标签栏 |
-| `src/ops.ts` | 业务操作层（唯一对 store 做结构性修改并负责渲染+持久化的入口）：`refreshProject`（请求序号防乱序）、选中/删除工作空间、移除 worktree 等 |
-| `src/modal.ts` | 通用弹窗框架：统一处理遮罩点击 / Esc / Enter 提交 / 错误区 / busy 状态 / 关闭清理 |
-| `src/modals/workspace-modal.ts` | 新建工作空间（名称+随机编号）与编辑（仅改名）弹窗 |
-| `src/modals/add-worktree-modal.ts` | 添加 worktree 弹窗（选仓库 → fetch → 基于远程主分支创建） |
-| `src/modals/open-workspace-modal.ts` | 打开已有工作空间弹窗（含扫描面板） |
-| `src/modals/settings-page.ts` | 设置页（工作空间上级目录、终端 Shell） |
-| `src/menus.ts` | 工作空间/worktree 右键菜单与右上角下拉菜单 |
-| `src/terminal.ts` | `TerminalManager`（单例导出）：xterm 视图、剪贴板快捷键、PTY IPC、多标签与会话管理 |
-| `src/types.ts` / `src/utils.ts` / `src/api.ts` | 领域类型 / 工具（esc、路径、toast）/ Tauri 命令封装 |
+**Q：能在里面直接跑 Claude Code 吗？**
+可以。点击工作空间打开右侧终端后输入 `claude`，全屏 TUI 正常显示；每个工作空间的多个终端标签互不影响。
+
+**Q：从旧名称 Worktree Deck 升级会丢配置吗？**
+不会。配置目录改为 `com.shaoqing.workspace-deck`，并兼容读取旧目录 `com.shaoqing.worktree-deck` 下的 `state.json`。
+
+## 参与贡献
+
+欢迎提 Issue 和 Pull Request。
+
+- Bug 反馈 / 功能建议请先搜索已有 Issue，并附上系统版本、复现步骤
+- 提交代码前请运行 `npm run build`、`cargo check` 与上述端到端测试
+- 代码风格：前端按分层放置（`state` / `views` / `ops` / `modals` / `menus`），后端命令集中在 `src-tauri/src/`
+
+## 致谢
+
+- [Tauri](https://tauri.app) — 跨平台桌面应用框架
+- [xterm.js](https://xtermjs.org) — 终端前端组件
+- [portable-pty](https://github.com/wez/wezterm/tree/main/pty) — 跨平台 PTY
+- [Claude Code](https://www.anthropic.com/claude-code) — 本工具面向的核心工作流
+
+## 许可证
+
+本项目基于 [MIT License](LICENSE) 开源。

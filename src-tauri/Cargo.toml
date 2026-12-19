@@ -3,6 +3,7 @@ name = "workspace-deck"
 version = "0.1.0"
 description = "Workspace-based git worktree manager with built-in terminal"
 authors = ["zhongshaoqing"]
+license = "MIT"
 edition = "2021"
 
 [lib]
